@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Университет — достижения</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * { border-radius: 0 !important; }
+        .card { box-shadow: none !important; }
+    </style>
+</head>
+<body class="bg-light">
+
+<div style="position:fixed; top:10px; right:10px; z-index:1000;
+            background:#fff; border:1px solid #ccc; padding:6px 10px;
+            font-size:13px;">
+    <b>Уфа:</b> <span id="ufaWeather">загрузка...</span>
+</div>
+
+<div class="container py-4">
+
+    <div id="loginPanel">
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4>Вход</h4>
+                <button class="btn btn-secondary" onclick="loginAdmin()">Войти как администратор</button>
+                <hr>
+                <h5>Вход студента по ID</h5>
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <input id="loginId" class="form-control" placeholder="Ваш ID, например U0036">
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-primary" onclick="loginStudent()">Войти</button>
+                    </div>
+                </div>
+                <div id="loginResult" class="mt-2"></div>
+                <hr>
+                <h5>Регистрация студента</h5>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label">Фамилия</label>
+                        <input id="regLastName" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Имя</label>
+                        <input id="regFirstName" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Отчество</label>
+                        <input id="regMiddleName" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input id="regEmail" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Группа</label>
+                        <input id="regGroup" class="form-control" placeholder="ПИ-23-1">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Факультет</label>
+                        <input id="regFaculty" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Кафедра</label>
+                        <input id="regDepartment" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Направление</label>
+                        <input id="regDirection" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Курс</label>
+                        <input id="regCourse" class="form-control" placeholder="1">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Год поступления</label>
+                        <input id="regAdmissionYear" class="form-control" placeholder="2026">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Средний балл</label>
+                        <input id="regGpa" class="form-control" placeholder="4.0">
+                    </div>
+                </div>
+                <button class="btn btn-primary mt-3" onclick="registerStudent()">Зарегистрироваться</button>
+                <div id="regResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="studentPanel" class="d-none">
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <b>Вы вошли как студент</b>
+                <span id="studentWelcome" class="text-muted ms-2"></span>
+                <button class="btn btn-outline-secondary btn-sm ms-3" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+
+        <h3>Мои достижения</h3>
+        <div class="mb-3">
+            <button class="btn btn-primary btn-sm" onclick="loadMyAchievements()">Показать мои достижения</button>
+            <button class="btn btn-outline-primary btn-sm" onclick="loadMyPoints()">Мои баллы</button>
+        </div>
+        <div id="myAchievements" class="overflow-auto border p-2 mb-4" style="max-height:500px;"></div>
+
+        <h3>Подать заявку на достижение</h3>
+        <div class="card">
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label">Категория</label>
+                        <select id="newCategory" class="form-select">
+                            <option value="science">наука</option>
+                            <option value="olympiad">олимпиада</option>
+                            <option value="sports">спорт</option>
+                            <option value="creativity">творчество</option>
+                            <option value="volunteering">волонтёрство</option>
+                            <option value="certificate">сертификат</option>
+                            <option value="internship">стажировка</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Уровень</label>
+                        <select id="newLevel" class="form-select">
+                            <option value="university">вузовский</option>
+                            <option value="regional">региональный</option>
+                            <option value="national">всероссийский</option>
+                            <option value="international">международный</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Название</label>
+                        <input id="newTitle" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Описание</label>
+                        <input id="newDescription" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Дата достижения</label>
+                        <input id="newDate" class="form-control" placeholder="2026-01-15">
+                    </div>
+                </div>
+                <button class="btn btn-success mt-3" onclick="submitAchievement()">Подать заявку</button>
+                <div id="submitResult" class="mt-3"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="adminPanel" class="d-none">
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <b>Вы вошли как администратор</b>
+                <span class="text-muted ms-2">— ID U0002</span>
+                <button class="btn btn-outline-secondary btn-sm ms-3" onclick="logout()">Выйти</button>
+            </div>
+        </div>
+
+        <h3>Все заявки</h3>
+        <div class="mb-3">
+            <button class="btn btn-primary btn-sm" onclick="loadAllAchievements()">Все</button>
+            <button class="btn btn-warning btn-sm" onclick="loadPending()">На проверке</button>
+            <button class="btn btn-success btn-sm" onclick="loadApproved()">Одобренные</button>
+            <button class="btn btn-danger btn-sm" onclick="loadRejected()">Отклонённые</button>
+            <button class="btn btn-info btn-sm" onclick="loadRevision()">На доработке</button>
+        </div>
+        <div id="allAchievements" class="overflow-auto border p-2 mb-4" style="max-height:500px;"></div>
+
+        <h3>Проверить заявку</h3>
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label">ID заявки</label>
+                        <input id="achId" class="form-control" placeholder="A00004">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Проверяющий</label>
+                        <input id="reviewerId" class="form-control" value="U0002" readonly>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Баллы</label>
+                        <input id="points" class="form-control" placeholder="10">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Комментарий</label>
+                        <input id="comment" class="form-control">
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button class="btn btn-success btn-sm" onclick="review('approved')">Одобрить</button>
+                    <button class="btn btn-danger btn-sm" onclick="review('rejected')">Отклонить</button>
+                    <button class="btn btn-info btn-sm" onclick="review('revision')">На доработку</button>
+                </div>
+                <div id="review" class="mt-3"></div>
+            </div>
+        </div>
+
+        <h3>Статистика</h3>
+        <button class="btn btn-secondary btn-sm mb-2" onclick="loadStats()">Показать</button>
+        <div id="stats" class="mb-4"></div>
+
+        <h3>Найти пользователя по ID</h3>
+        <div class="mb-2">
+            <input id="userId" class="form-control d-inline-block w-auto" placeholder="U0036">
+            <button class="btn btn-primary btn-sm" onclick="getUser()">Найти</button>
+        </div>
+        <div id="user" class="mb-4"></div>
+
+        <h3>Все пользователи</h3>
+        <button class="btn btn-secondary btn-sm mb-2" onclick="loadAllUsers()">Показать всех</button>
+        <div id="allUsers" class="overflow-auto border p-2 mb-4" style="max-height:500px;"></div>
+
+        <h3>Импорт CSV</h3>
+        <button class="btn btn-secondary btn-sm" onclick="importCsv()">Импортировать</button>
+        <div id="import" class="mt-2"></div>
+
+    </div>
+
+</div>
+
+<script>
+const ADMIN_ID = "U0002";
+
+let currentUserId = null;
+
+async function api(url, options) {
+    const res = await fetch(url, options);
+    return await res.json();
+}
+
+function esc(v) {
+    if (v === null || v === undefined || v === "") return "—";
+    return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+
+function showPanel(role) {
+    document.getElementById("loginPanel").classList.toggle("d-none", role !== null);
+    document.getElementById("studentPanel").classList.toggle("d-none", role !== "student");
+    document.getElementById("adminPanel").classList.toggle("d-none", role !== "admin");
+}
+
+function loginAdmin() {
+    currentUserId = ADMIN_ID;
+    document.getElementById("reviewerId").value = ADMIN_ID;
+    showPanel("admin");
+    loadAllAchievements();
+}
+
+async function loginStudent() {
+    const id = document.getElementById("loginId").value.trim();
+    const el = document.getElementById("loginResult");
+    if (!id) { el.innerHTML = '<div class="alert alert-warning">Введите ID</div>'; return; }
+
+    const u = await api("/users/" + id);
+    if (u.detail) {
+        el.innerHTML = '<div class="alert alert-danger">Пользователь с таким ID не найден</div>';
+        return;
+    }
+    if (u.role !== "student") {
+        el.innerHTML = '<div class="alert alert-warning">Этот ID принадлежит не студенту (роль: ' + esc(u.role) + ')</div>';
+        return;
+    }
+
+    el.innerHTML = "";
+    currentUserId = u.user_id;
+    const fio = [u.last_name, u.first_name, u.middle_name].filter(Boolean).join(" ");
+    document.getElementById("studentWelcome").innerText = "— " + u.user_id + " " + fio;
+    showPanel("student");
+    loadMyAchievements();
+}
+
+function logout() {
+    currentUserId = null;
+    document.getElementById("loginResult").innerHTML = "";
+    document.getElementById("regResult").innerHTML = "";
+    showPanel(null);
+}
+
+
+async function registerStudent() {
+    const resultEl = document.getElementById("regResult");
+
+    const lastName = document.getElementById("regLastName").value.trim();
+    const firstName = document.getElementById("regFirstName").value.trim();
+    if (!lastName || !firstName) {
+        resultEl.innerHTML = '<div class="alert alert-warning">Введите фамилию и имя</div>';
+        return;
+    }
+
+    const body = {
+        role: "student",
+        last_name: lastName,
+        first_name: firstName,
+        middle_name: document.getElementById("regMiddleName").value.trim() || null,
+        email: document.getElementById("regEmail").value.trim() || null,
+        faculty: document.getElementById("regFaculty").value.trim() || null,
+        department: document.getElementById("regDepartment").value.trim() || null,
+        direction: document.getElementById("regDirection").value.trim() || null,
+        group_code: document.getElementById("regGroup").value.trim() || null,
+        course: parseInt(document.getElementById("regCourse").value, 10) || null,
+        admission_year: parseInt(document.getElementById("regAdmissionYear").value, 10) || null,
+        gpa: parseFloat(document.getElementById("regGpa").value) || null,
+        registration_date: new Date().toISOString().slice(0, 10),
+        is_active: true
+    };
+
+    const r = await api("/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+
+    if (r.detail) {
+        resultEl.innerHTML = '<div class="alert alert-danger">Ошибка: ' + esc(r.detail) + '</div>';
+        return;
+    }
+
+    resultEl.innerHTML = '<div class="alert alert-success">Вы зарегистрированы! Ваш ID: <b>' + esc(r.user_id) + '</b>. Сейчас выполним вход.</div>';
+
+    currentUserId = r.user_id;
+    const fio = [r.last_name, r.first_name, r.middle_name].filter(Boolean).join(" ");
+    setTimeout(() => {
+        document.getElementById("studentWelcome").innerText = "— " + r.user_id + " " + fio;
+        showPanel("student");
+        loadMyAchievements();
+    }, 800);
+}
+
+
+const statusMap = {
+    pending: "на проверке", approved: "одобрено", rejected: "отклонено",
+    revision: "на доработке", draft: "черновик"
+};
+const statusColor = {
+    pending: "bg-warning text-dark", approved: "bg-success",
+    rejected: "bg-danger", revision: "bg-info text-dark", draft: "bg-secondary"
+};
+const levelMap = {
+    university: "вузовский", regional: "региональный",
+    national: "всероссийский", international: "международный"
+};
+const categoryMap = {
+    science: "наука", olympiad: "олимпиада", sports: "спорт",
+    creativity: "творчество", volunteering: "волонтёрство",
+    certificate: "сертификат", internship: "стажировка"
+};
+
+function achCard(a, clickable) {
+    let rows = "";
+    if (a.category) rows += `<div class="small"><span class="text-muted">Категория:</span> ${categoryMap[a.category] || esc(a.category)}</div>`;
+    if (a.level) rows += `<div class="small"><span class="text-muted">Уровень:</span> ${levelMap[a.level] || esc(a.level)}</div>`;
+    if (a.achievement_date) rows += `<div class="small"><span class="text-muted">Дата:</span> ${esc(a.achievement_date)}</div>`;
+    if (a.description) rows += `<div class="small"><span class="text-muted">Описание:</span> ${esc(a.description)}</div>`;
+    if (a.points !== null && a.points !== undefined) rows += `<div class="small"><span class="text-muted">Баллы:</span> ${esc(a.points)}</div>`;
+    if (a.reviewed_by) rows += `<div class="small"><span class="text-muted">Проверил:</span> ${esc(a.reviewed_by)}${a.reviewed_at ? " (" + esc(a.reviewed_at) + ")" : ""}</div>`;
+    if (a.reviewer_comment) rows += `<div class="small"><span class="text-muted">Комментарий:</span> ${esc(a.reviewer_comment)}</div>`;
+
+    const badgeClass = statusColor[a.status] || "bg-secondary";
+    const clickAttr = clickable
+        ? ` onclick="pickAchievement('${esc(a.achievement_id)}', ${a.points ?? 'null'})" style="cursor:pointer"`
+        : "";
+
+    return `
+        <div class="card mb-2"${clickAttr}>
+            <div class="card-body py-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">${esc(a.achievement_id)} — ${esc(a.title)}</span>
+                    <span class="badge ${badgeClass}">${statusMap[a.status] || esc(a.status)}</span>
+                </div>
+                <div class="text-muted small mb-1">Студент ${esc(a.student_id)}</div>
+                ${rows}
+            </div>
+        </div>`;
+}
+
+function userCard(u) {
+    const fio = [u.last_name, u.first_name, u.middle_name].filter(Boolean).join(" ") || "—";
+    const roleMap = { admin: "администратор", teacher: "преподаватель", employer: "работодатель", student: "студент" };
+    let rows = "";
+    if (u.faculty) rows += `<div class="small"><span class="text-muted">Факультет:</span> ${esc(u.faculty)}</div>`;
+    if (u.department) rows += `<div class="small"><span class="text-muted">Кафедра:</span> ${esc(u.department)}</div>`;
+    if (u.direction) rows += `<div class="small"><span class="text-muted">Направление:</span> ${esc(u.direction)}</div>`;
+    if (u.group_code) rows += `<div class="small"><span class="text-muted">Группа:</span> ${esc(u.group_code)}, курс ${esc(u.course)}</div>`;
+    if (u.gpa) rows += `<div class="small"><span class="text-muted">Средний балл:</span> ${esc(u.gpa)}</div>`;
+    if (u.position) rows += `<div class="small"><span class="text-muted">Должность:</span> ${esc(u.position)}</div>`;
+    if (u.company) rows += `<div class="small"><span class="text-muted">Компания:</span> ${esc(u.company)} (${esc(u.industry)})</div>`;
+    if (u.research_interests) rows += `<div class="small"><span class="text-muted">Интересы:</span> ${esc(u.research_interests)}</div>`;
+    if (u.email) rows += `<div class="small"><span class="text-muted">Email:</span> ${esc(u.email)}</div>`;
+    const activeBadge = u.is_active
+        ? '<span class="badge bg-success">активен</span>'
+        : '<span class="badge bg-secondary">неактивен</span>';
+    return `
+        <div class="card mb-2">
+            <div class="card-body py-2">
+                <div class="fw-bold">${esc(u.user_id)} — ${esc(fio)}</div>
+                <div class="text-muted small mb-1">${roleMap[u.role] || esc(u.role)} · ${activeBadge}</div>
+                ${rows}
+            </div>
+        </div>`;
+}
+
+
+async function loadMyAchievements() {
+    if (!currentUserId) return;
+    const list = await api("/users/" + currentUserId + "/achievements");
+    const el = document.getElementById("myAchievements");
+    if (list.detail) { el.innerHTML = "Пользователь не найден"; return; }
+    if (!list.length) { el.innerHTML = "У вас пока нет достижений"; return; }
+    el.innerHTML = list.map(a => achCard(a, false)).join("");
+}
+
+async function loadMyPoints() {
+    if (!currentUserId) return;
+    const p = await api("/users/" + currentUserId + "/points");
+    const el = document.getElementById("myAchievements");
+    if (p.detail) { el.innerHTML = "Пользователь не найден"; return; }
+    el.innerHTML = `<div class="card"><div class="card-body">
+        <div class="fw-bold">${esc(p.user_id)}</div>
+        <div>Одобренных достижений: ${esc(p.approved_count)}</div>
+        <div>Сумма баллов: ${esc(p.total_points)}</div>
+    </div></div>`;
+}
+
+async function submitAchievement() {
+    const resultEl = document.getElementById("submitResult");
+    if (!currentUserId) { resultEl.innerHTML = '<div class="alert alert-warning">Сначала войдите</div>'; return; }
+
+    const title = document.getElementById("newTitle").value.trim();
+    if (!title) {
+        resultEl.innerHTML = '<div class="alert alert-warning">Заполните название</div>';
+        return;
+    }
+
+    const body = {
+        student_id: currentUserId,
+        category: document.getElementById("newCategory").value,
+        level: document.getElementById("newLevel").value,
+        title: title,
+        description: document.getElementById("newDescription").value.trim() || null,
+        achievement_date: document.getElementById("newDate").value.trim() || null,
+        status: "pending"
+    };
+
+    const r = await api("/achievements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+    });
+
+    if (r.detail) {
+        resultEl.innerHTML = '<div class="alert alert-danger">Ошибка: ' + esc(r.detail) + '</div>';
+    } else {
+        resultEl.innerHTML = '<div class="alert alert-success">Заявка подана, присвоен ID <b>' + esc(r.achievement_id) + '</b></div>' + achCard(r, false);
+        loadMyAchievements();
+    }
+}
+
+
+function renderAll(list) {
+    const el = document.getElementById("allAchievements");
+    if (!list.length) { el.innerHTML = "Ничего не найдено"; return; }
+    el.innerHTML = list.map(a => achCard(a, true)).join("");
+}
+
+async function loadAllAchievements() { renderAll(await api("/achievements")); }
+async function loadPending() { renderAll(await api("/achievements?status=pending")); }
+async function loadApproved() { renderAll(await api("/achievements?status=approved")); }
+async function loadRejected() { renderAll(await api("/achievements?status=rejected")); }
+async function loadRevision() { renderAll(await api("/achievements?status=revision")); }
+
+function pickAchievement(id, points) {
+    document.getElementById("achId").value = id;
+    document.getElementById("points").value = points ?? "";
+    document.getElementById("comment").value = "";
+    document.getElementById("review").innerHTML = "";
+    document.getElementById("achId").scrollIntoView({ behavior: "smooth", block: "center" });
+    document.getElementById("achId").focus();
+}
+
+async function review(status) {
+    const ach = document.getElementById("achId").value.trim();
+    const rev = document.getElementById("reviewerId").value.trim();
+    const pts = document.getElementById("points").value.trim();
+    const comment = document.getElementById("comment").value.trim();
+    const el = document.getElementById("review");
+
+    if (!ach) { el.innerHTML = '<div class="alert alert-warning">Заполните ID заявки</div>'; return; }
+
+    let url = "/achievements/" + ach + "/review?status=" + status + "&reviewed_by=" + rev;
+    if (pts) url += "&points=" + pts;
+    if (comment) url += "&reviewer_comment=" + encodeURIComponent(comment);
+
+    const r = await api(url, { method: "PUT" });
+    el.innerHTML = r.detail
+        ? '<div class="alert alert-danger">' + esc(r.detail) + '</div>'
+        : achCard(r, false);
+}
+
+async function loadStats() {
+    const s = await api("/stats/achievements");
+    document.getElementById("stats").innerHTML = `
+        <div class="card"><div class="card-body">
+            <div>Всего: <b>${esc(s.total)}</b></div>
+            <div>Одобрено: <span class="badge bg-success">${esc(s.approved)}</span></div>
+            <div>На проверке: <span class="badge bg-warning text-dark">${esc(s.pending)}</span></div>
+            <div>Отклонено: <span class="badge bg-danger">${esc(s.rejected)}</span></div>
+            <div>На доработке: <span class="badge bg-info text-dark">${esc(s.revision)}</span></div>
+            <div>Черновики: <span class="badge bg-secondary">${esc(s.draft)}</span></div>
+        </div></div>`;
+}
+
+async function getUser() {
+    const id = document.getElementById("userId").value.trim();
+    if (!id) return;
+    const u = await api("/users/" + id);
+    document.getElementById("user").innerHTML = u.detail ? "Не найден" : userCard(u);
+}
+
+async function loadAllUsers() {
+    const list = await api("/users");
+    const el = document.getElementById("allUsers");
+    if (!list.length) { el.innerHTML = "Нет пользователей"; return; }
+    el.innerHTML = list.map(userCard).join("");
+}
+
+async function importCsv() {
+    const r = await api("/import", { method: "POST" });
+    document.getElementById("import").innerHTML = '<div class="alert alert-success">' + esc(r.message) + '</div>';
+}
+
+
+async function loadUfaWeather() {
+    const el = document.getElementById("ufaWeather");
+    try {
+        const url = "https://api.open-meteo.com/v1/forecast"
+            + "?latitude=54.7388&longitude=55.9721"
+            + "&current=temperature_2m,weathercode,wind_speed_10m"
+            + "&timezone=auto";
+
+        const res = await fetch(url);
+        const data = await res.json();
+        const c = data.current;
+        if (!c) { el.innerText = "нет данных"; return; }
+
+        el.innerText = weatherDesc(c.weathercode)
+            + ", " + c.temperature_2m + "°C"
+            + ", ветер " + c.wind_speed_10m + " км/ч";
+    } catch (e) {
+        el.innerText = "не удалось получить погоду";
+    }
+}
+
+function weatherDesc(code) {
+    const map = {
+        0: "ясно", 1: "преимущественно ясно", 2: "переменная облачность", 3: "пасмурно",
+        45: "туман", 48: "туман с изморозью",
+        51: "слабая морось", 53: "морось", 55: "сильная морось",
+        61: "слабый дождь", 63: "дождь", 65: "сильный дождь",
+        71: "слабый снег", 73: "снег", 75: "сильный снег",
+        80: "ливень", 81: "сильный ливень", 82: "очень сильный ливень",
+        95: "гроза", 96: "гроза с градом", 99: "сильная гроза с градом"
+    };
+    return map[code] || "код " + code;
+}
+
+document.getElementById("loginId").addEventListener("keydown", e => {
+    if (e.key === "Enter") loginStudent();
+});
+
+loadUfaWeather();
+</script>
+
+</body>
+</html>
