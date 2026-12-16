@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
 from typing import Optional
-import db
+from app import db
 
 app = FastAPI(title="University Achievements API (SQLite)")
 

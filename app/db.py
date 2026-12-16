@@ -2,7 +2,7 @@ import sqlite3
 import csv
 from datetime import datetime
 
-DB_PATH = "app.db"
+DB_PATH = "../app.db"
 
 
 def get_conn():
