@@ -176,3 +176,15 @@ def next_achievement_id():
     last = row["achievement_id"]
     num = int(last[1:]) + 1
     return "A" + str(num).zfill(5)
+
+def next_user_id():
+    conn = get_conn()
+    cur = conn.cursor()
+    cur.execute("SELECT user_id FROM users ORDER BY user_id DESC LIMIT 1")
+    row = cur.fetchone()
+    conn.close()
+    if not row:
+        return "U0001"
+    last = row["user_id"]
+    num = int(last[1:]) + 1
+    return "U" + str(num).zfill(4)
