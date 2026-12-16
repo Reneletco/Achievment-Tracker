@@ -1,9 +1,12 @@
 import sqlite3
 import csv
 from datetime import datetime
+from pathlib import Path
 
 DB_PATH = "../app.db"
-
+BASE_DIR = Path(__file__).resolve().parent.parent
+users_path = BASE_DIR/"data"/"users.csv"
+achievements_path = BASE_DIR/"data"/"achievements.csv"
 
 def get_conn():
     conn = sqlite3.connect(DB_PATH)
@@ -82,7 +85,7 @@ def _to_bool(value):
     return 1 if value and value.strip().lower() == "true" else 0
 
 
-def import_users(path="data/users.csv"):
+def import_users(path=users_path):
     conn = get_conn()
     cur = conn.cursor()
     with open(path, encoding="utf-8") as f:
@@ -122,7 +125,7 @@ def import_users(path="data/users.csv"):
     conn.commit()
     conn.close()
 
-def import_achievements(path="data/achievements.csv"):
+def import_achievements(path=achievements_path):
     conn = get_conn()
     conn = get_conn()
     cur = conn.cursor()
