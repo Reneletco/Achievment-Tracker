@@ -29,6 +29,7 @@ README.md
 ## Запуск
 
 ```bash
+pip install -r requirements.txt
 cd app
 uvicorn main:app --reload
 ```
